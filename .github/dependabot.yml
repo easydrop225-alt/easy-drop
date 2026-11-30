@@ -9,6 +9,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Les versions MAJEURES (ex : Tailwind 3→4, TypeScript 5→7) changent le
+    # fonctionnement de l'app : elles se planifient avec Yann, jamais via
+    # une PR automatique. Les correctifs de sécurité restent proposés.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       correctifs:
         update-types: [patch, minor]
