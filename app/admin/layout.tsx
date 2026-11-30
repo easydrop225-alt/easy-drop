@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import { HeaderAdmin } from "@/components/shared/header";
 import { createClient } from "@/lib/supabase/server";
 import { SonNouvelleCommande } from "@/components/shared/son-nouvelle-commande";
@@ -13,8 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // à getUser()) — l'id récupéré ici ne sert qu'à filtrer les propres
   // données de la personne, déjà protégées indépendamment par les
   // policies RLS de la base de données.
-  const { data: { session } } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  const user = await utilisateurConnecte(supabase);
 
   // Les inscriptions sont désormais validées automatiquement (voir
   // 06_DECISIONS_TECHNIQUES.md) — ce badge informe des inscriptions

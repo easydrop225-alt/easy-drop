@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
@@ -16,12 +17,12 @@ const BADGE: Record<string, { label: string; classe: string }> = {
 
 export default async function FournisseurProduitsPage() {
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const user = await utilisateurConnecte(supabase);
 
   const { data: produits } = await supabase
     .from("products")
     .select("*")
-    .eq("fournisseur_id", session?.user.id ?? "")
+    .eq("fournisseur_id", user.id)
     .order("created_at", { ascending: false });
 
   const list = (produits ?? []) as Product[];

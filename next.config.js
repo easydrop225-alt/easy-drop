@@ -22,6 +22,25 @@ const nextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 256, 384],
     qualities: [75],
   },
+  // Sécurité (30/11/2026) : en-têtes HTTP de protection sur toutes les
+  // pages — interdit d'afficher l'app dans le cadre d'un autre site
+  // (clickjacking), force le HTTPS, empêche le navigateur de « deviner »
+  // le type d'un fichier, et limite les infos transmises aux autres sites.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "Permissions-Policy", value: "geolocation=(), microphone=(), payment=(), usb=()" },
+        ],
+      },
+    ];
+  },
+  poweredByHeader: false,
 };
 
 module.exports = nextConfig;

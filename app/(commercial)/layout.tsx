@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import { HeaderCommercial } from "@/components/shared/header";
 import { BottomNavCommercial } from "@/components/shared/bottom-nav-commercial";
 import { OnboardingTutoriel } from "@/components/shared/onboarding-tutoriel";
@@ -13,8 +14,7 @@ export default async function CommercialLayout({ children }: { children: React.R
   // à getUser()) — l'id récupéré ici ne sert qu'à filtrer les propres
   // données de la personne, déjà protégées indépendamment par les
   // policies RLS de la base de données.
-  const { data: { session } } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  const user = await utilisateurConnecte(supabase);
 
   // Requêtes indépendantes, lancées en parallèle plutôt que l'une après
   // l'autre.

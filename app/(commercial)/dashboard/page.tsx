@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, CardValue } from "@/components/ui/card";
@@ -19,8 +20,7 @@ export default async function DashboardCommercialPage() {
   // à getUser()) — l'id récupéré ici ne sert qu'à filtrer les propres
   // données de la personne, déjà protégées indépendamment par les
   // policies RLS de la base de données.
-  const { data: { session } } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  const user = await utilisateurConnecte(supabase);
   const commercialId = user?.id ?? "";
 
   // Les 2 requêtes ci-dessous sont indépendantes : on les lance en parallèle

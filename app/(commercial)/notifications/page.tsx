@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -12,8 +13,7 @@ export default async function NotificationsCommercialPage() {
   // à getUser()) — l'id récupéré ici ne sert qu'à filtrer les propres
   // données de la personne, déjà protégées indépendamment par les
   // policies RLS de la base de données.
-  const { data: { session } } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  const user = await utilisateurConnecte(supabase);
 
   const { data: notifications } = await supabase
     .from("notifications")

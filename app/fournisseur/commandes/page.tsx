@@ -1,3 +1,4 @@
+import { utilisateurConnecte } from "@/lib/auth/utilisateur-connecte";
 import { createClient } from "@/lib/supabase/server";
 import { CommandeFournisseurCard } from "./commande-fournisseur-card";
 import type { Order, OrderItem, Product, ProductVariant } from "@/types/database";
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Mes commandes" };
 
 export default async function FournisseurCommandesPage() {
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const user = await utilisateurConnecte(supabase);
 
   // RLS ne renvoie ici QUE les commandes contenant au moins un produit de
   // ce fournisseur — inutile de refiltrer manuellement.
@@ -18,7 +19,7 @@ export default async function FournisseurCommandesPage() {
     .order("created_at", { ascending: false });
 
   const list = (orders ?? []) as (Order & { order_items: (OrderItem & { products: Product; product_variants: ProductVariant | null })[] })[];
-  const monId = session?.user.id ?? "";
+  const monId = user.id;
 
   return (
     <div>

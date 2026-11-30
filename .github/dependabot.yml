@@ -1,0 +1,18 @@
+# Sécurité (30/11/2026) : GitHub propose automatiquement une Pull Request
+# quand une faille est publiée dans une dépendance ou une action GitHub.
+# Rien n'est fusionné automatiquement : chaque mise à jour passe par le CI
+# et attend une validation.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      correctifs:
+        update-types: [patch, minor]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

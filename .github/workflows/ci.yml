@@ -11,19 +11,36 @@ on:
   push:
     branches: [main]
 
+# Sécurité (30/11/2026) : le jeton GitHub du CI ne peut que LIRE le code —
+# un paquet ou une Pull Request malveillante ne peut rien modifier dans le
+# dépôt pendant les vérifications.
+permissions:
+  contents: read
+
 jobs:
   verifier:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (épinglé : une étiquette peut être déplacée, une empreinte non)
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "20"
           cache: "npm"
 
-      - name: Installer les dépendances
+      - name: Vérifier que toutes les dépendances viennent du registre npm officiel
+        run: node scripts/verifier-lockfile.mjs
+
+      - name: Installer les dépendances (sans exécuter leurs scripts, voir .npmrc)
         run: npm ci
+
+      - name: Vérifier les signatures des paquets npm
+        run: npm audit signatures
+
+      - name: Refuser une faille grave connue dans les dépendances de production
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Vérifier les types TypeScript
         run: npm run type-check
