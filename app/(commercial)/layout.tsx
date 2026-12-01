@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PushNotificationSetup } from "@/components/shared/push-notification-setup";
 import { listerComptesLies } from "@/app/admin/comptes-lies/actions";
 import { BoutonRetour } from "@/components/shared/bouton-retour";
+import { AnnonceDuJour } from "@/components/shared/annonce-du-jour";
 
 export default async function CommercialLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -28,6 +29,7 @@ export default async function CommercialLayout({ children }: { children: React.R
     <div className="min-h-dvh bg-beige-50">
       {user?.id && <PushNotificationSetup />}
       {profile && !profile.onboarding_termine && <OnboardingTutoriel />}
+      {profile?.onboarding_termine && <AnnonceDuJour />}
       <HeaderCommercial notificationsNonLues={notificationsNonLues ?? 0} comptesLies={liens} />
       <div className="mx-auto max-w-6xl px-6 py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
         <BoutonRetour accueil="/accueil" />
