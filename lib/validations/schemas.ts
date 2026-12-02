@@ -1,3 +1,4 @@
+import { communeOfficielle, FRAIS_HORS_ABIDJAN_MINIMUM } from "@/lib/data/communes-abidjan";
 import { z } from "zod";
 
 // 6 caractères minimum, avec au moins une majuscule, une minuscule, un
@@ -88,6 +89,8 @@ export const nouvelleCommandeSchema = z
     if (data.zone === "abidjan") {
       if (!data.clientCommune || data.clientCommune.trim().length < 2) {
         ctx.addIssue({ code: "custom", message: "Commune requise.", path: ["clientCommune"] });
+      } else if (!communeOfficielle(data.clientCommune)) {
+        ctx.addIssue({ code: "custom", message: "Choisis la commune dans la liste (le quartier va dans la case « Quartier »).", path: ["clientCommune"] });
       }
       if (!data.clientAdresse || data.clientAdresse.trim().length < 2) {
         ctx.addIssue({ code: "custom", message: "Quartier requis.", path: ["clientAdresse"] });
@@ -98,6 +101,9 @@ export const nouvelleCommandeSchema = z
       }
       if (!data.gare || data.gare.trim().length < 2) {
         ctx.addIssue({ code: "custom", message: "Gare requise.", path: ["gare"] });
+      }
+      if (data.fraisLivraison < FRAIS_HORS_ABIDJAN_MINIMUM) {
+        ctx.addIssue({ code: "custom", message: `Livraison hors Abidjan : ${FRAIS_HORS_ABIDJAN_MINIMUM.toLocaleString("fr-FR")} F minimum.`, path: ["fraisLivraison"] });
       }
     }
   });

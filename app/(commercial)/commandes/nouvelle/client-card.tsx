@@ -5,7 +5,7 @@ import { Input, Label } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { formatFCFA } from "@/lib/utils";
 import { fourchetteFraisParDefaut } from "@/lib/calculs/calcul-livraison";
-import { COMMUNES_ABIDJAN } from "@/lib/data/communes-abidjan";
+import { communeOfficielle, suggestionsCommunes } from "@/lib/data/communes-abidjan";
 import type { ZoneLivraison } from "@/types/database";
 
 /**
@@ -57,9 +57,11 @@ export function ClientCard({
   // sur iOS (aucune suggestion ne s'affiche jamais) — remplacé par une
   // vraie liste déroulante gérée nous-mêmes, qui fonctionne partout.
   const [listeOuverte, setListeOuverte] = useState(false);
-  const communesFiltrees = COMMUNES_ABIDJAN.filter((c) =>
-    c.commune.toLowerCase().includes(commune.trim().toLowerCase())
-  );
+  // Si le texte tapé est déjà une commune officielle, on montre toute la
+  // liste ; sinon on cherche aussi dans les quartiers (« Angré » → Cocody).
+  const estOfficielle = !!communeOfficielle(commune);
+  const suggestions = suggestionsCommunes(estOfficielle ? "" : commune);
+  const communeInconnue = commune.trim().length >= 2 && !estOfficielle;
 
   return (
     <Card>
@@ -133,19 +135,30 @@ export function ClientCard({
                   autoComplete="off"
                   required
                 />
-                {listeOuverte && communesFiltrees.length > 0 && (
+                {listeOuverte && suggestions.length > 0 && (
                   <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-ink-900/10 bg-surface shadow-lg">
-                    {communesFiltrees.map((c) => (
+                    {suggestions.map(({ commune: c, quartier }) => (
                       <button
                         key={c.commune}
                         type="button"
-                        onClick={() => { onCommuneChange(c.commune); setListeOuverte(false); }}
-                        className="block w-full px-3 py-2 text-left text-sm hover:bg-beige-100"
+                        onClick={() => {
+                          onCommuneChange(c.commune);
+                          if (quartier && !clientAdresse.trim()) onClientAdresseChange(quartier);
+                          setListeOuverte(false);
+                        }}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-beige-100"
                       >
-                        {c.commune}
+                        <span>
+                          {c.commune}
+                          {quartier && <span className="text-ink-900/50"> ({quartier})</span>}
+                        </span>
+                        <span className="shrink-0 text-xs text-ink-900/50">{c.tarif.toLocaleString("fr-FR")} F</span>
                       </button>
                     ))}
                   </div>
+                )}
+                {communeInconnue && !listeOuverte && (
+                  <p className="mt-1 text-xs text-red-600">Choisis la commune dans la liste.</p>
                 )}
               </div>
               <div>

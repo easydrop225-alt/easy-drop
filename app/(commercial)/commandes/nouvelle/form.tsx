@@ -5,7 +5,7 @@ import { creerCommande } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fourchetteFraisParDefaut } from "@/lib/calculs/calcul-livraison";
-import { tarifPourCommune } from "@/lib/data/communes-abidjan";
+import { tarifPourCommune, FRAIS_HORS_ABIDJAN_DEFAUT } from "@/lib/data/communes-abidjan";
 import { PanierCommande } from "./panier-commande";
 import { RecapitulatifCommande } from "./recapitulatif-commande";
 import { TypeCommandeCard, type TypeCommande } from "./type-commande-card";
@@ -130,10 +130,14 @@ export function NouvelleCommandeForm({
     }
   }
 
+  // Tarif coché automatiquement (grille du 02/12/2026) : celui de la commune
+  // à Abidjan, 3 000 F par défaut pour une expédition hors Abidjan. Le
+  // commercial peut toujours cocher un autre tarif.
   useEffect(() => {
     if (!livraisonModifieeManuellement) {
-      setPrixLivraison(fourchetteFraisParDefaut(zone).min);
+      setPrixLivraison(zone === "hors_abidjan" ? FRAIS_HORS_ABIDJAN_DEFAUT : (tarifPourCommune(commune) ?? fourchetteFraisParDefaut("abidjan").min));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zone, livraisonModifieeManuellement]);
 
   // Si un brouillon restauré contenait déjà un panier, on déduit le type de

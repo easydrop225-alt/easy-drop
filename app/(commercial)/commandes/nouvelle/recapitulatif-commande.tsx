@@ -6,6 +6,8 @@ import { formatFCFA } from "@/lib/utils";
 import type { ZoneLivraison } from "@/types/database";
 
 /** Tarifs de livraison proposés au commercial (décision de Yann, 17/10/2026). */
+import { FRAIS_HORS_ABIDJAN_DEFAUT, FRAIS_HORS_ABIDJAN_MINIMUM } from "@/lib/data/communes-abidjan";
+
 export const TARIFS_LIVRAISON = [0, 1500, 2000, 2500, 3000, 3500, 4000];
 
 /**
@@ -62,7 +64,8 @@ export function RecapitulatifCommande({
                   role="radio"
                   aria-checked={prixLivraison === t}
                   onClick={() => onChangePrixLivraison(t)}
-                  className={`rounded-xl border px-2 py-2 text-sm font-medium transition ${
+                  disabled={zone === "hors_abidjan" && t < FRAIS_HORS_ABIDJAN_MINIMUM}
+                  className={`rounded-xl border px-2 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-30 ${
                     prixLivraison === t
                       ? "border-terracotta-500 bg-terracotta-500 text-white"
                       : "border-ink-900/15 bg-surface text-ink-900/80"
@@ -73,7 +76,7 @@ export function RecapitulatifCommande({
               ))}
             </div>
             <p className="mt-1 text-xs text-ink-900/50">
-              {zone === "abidjan" ? "Présélectionné selon la commune choisie. Coche un autre tarif si besoin." : "Coche le tarif de livraison hors Abidjan."}
+              {zone === "abidjan" ? "Coché automatiquement selon la commune. Coche un autre tarif si besoin." : `Hors Abidjan : ${FRAIS_HORS_ABIDJAN_MINIMUM.toLocaleString("fr-FR")} F minimum, ${FRAIS_HORS_ABIDJAN_DEFAUT.toLocaleString("fr-FR")} F coché par défaut.`}
             </p>
           </div>
           <div className="py-1">

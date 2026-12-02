@@ -1,5 +1,6 @@
 "use server";
 
+import { communeOfficielle } from "@/lib/data/communes-abidjan";
 import { createClient } from "@/lib/supabase/server";
 import { nouvelleCommandeSchema } from "@/lib/validations/schemas";
 import { calculDateLivraisonPrevue } from "@/lib/calculs/calcul-livraison";
@@ -60,7 +61,11 @@ export async function creerCommande(_prevState: unknown, formData: FormData) {
   // nouvelleCommandeSchema) : pour une expédition, il n'y a ni commune ni
   // quartier au sens propre — colonnes obligatoires en base, on y range
   // donc la ville et la gare, qui sont le vrai lieu de livraison ici.
-  const clientCommune = parsed.data.zone === "hors_abidjan" ? parsed.data.villeExpedition! : parsed.data.clientCommune!;
+  // Commune enregistrée sous son nom officiel (« port bouet » → « Port-Bouët »)
+  // pour que l'historique des zones de livraison reste propre.
+  const clientCommune = parsed.data.zone === "hors_abidjan"
+    ? parsed.data.villeExpedition!
+    : (communeOfficielle(parsed.data.clientCommune!)?.commune ?? parsed.data.clientCommune!);
   const clientAdresse = parsed.data.zone === "hors_abidjan" ? parsed.data.gare! : parsed.data.clientAdresse!;
 
   // Un seul frais de livraison pour toute la commande, quel que soit le
