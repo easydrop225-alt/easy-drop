@@ -24,7 +24,7 @@ export const COMMUNES_ABIDJAN: CommuneTarif[] = [
   { commune: "Plateau", tarif: 1500, quartiers: ["Cité financière"] },
   { commune: "Attécoubé", tarif: 1500, quartiers: ["Abobodoumé", "Locodjro", "Agban"] },
   // Exceptions cochées par Yann le 02/12/2026.
-  { commune: "Yopougon", tarif: 2000, exceptions: [{ noms: ["Siporex"], tarif: 1500 }, { noms: ["Banco"], tarif: 1500 }], quartiers: ["Maroc", "Niangon", "Siporex", "Toits rouges", "Lokoa", "Wassakara", "Selmer", "Gesco", "Ananeraie", "Andokoi", "Bel-Air", "Sideci", "Kouté", "Banco", "Km 17", "Azito", "Port-Bouët 2"] },
+  { commune: "Yopougon", tarif: 2000, exceptions: [{ noms: ["Siporex"], tarif: 1500 }], quartiers: ["Maroc", "Niangon", "Siporex", "Toits rouges", "Lokoa", "Wassakara", "Selmer", "Gesco", "Ananeraie", "Andokoi", "Bel-Air", "Sideci", "Kouté", "Banco", "Km 17", "Azito", "Port-Bouët 2"] },
   { commune: "Abobo", tarif: 2000, exceptions: [{ noms: ["Samaké"], tarif: 1500 }, { noms: ["Abobo BC", "BC"], tarif: 1500 }, { noms: ["Dokui"], tarif: 1500 }], quartiers: ["N'Dotré", "PK18", "Samaké", "Biabou", "Anonkoua", "Abobo Baoulé", "Abobo BC", "Avocatier", "Akeïkoi", "Dokui", "Génie 2000", "Sans Manquer", "Agbanyaté"] },
   { commune: "Port-Bouët", tarif: 2000, quartiers: ["Gonzagueville", "Vridi", "Aéroport", "Anani", "Adjahui", "Derrière Wharf"] },
   { commune: "Bingerville", tarif: 2000, quartiers: ["Féh Kessé", "Blatchon", "Adoha", "Gbagba", "Santaï", "Akoueso"] },

@@ -29,7 +29,7 @@ describe("grille des communes (02/12/2026)", () => {
   });
   it("applique les quartiers à 1 500 F cochés par Yann", () => {
     expect(tarifPourLieu("Yopougon", "Siporex")).toBe(1500);
-    expect(tarifPourLieu("Yopougon", "Banco 2, près du marché")).toBe(1500);
+    expect(tarifPourLieu("Yopougon", "Banco 2, près du marché")).toBe(2000);
     expect(tarifPourLieu("Yopougon", "Niangon")).toBe(2000);
     expect(tarifPourLieu("Abobo", "Samake")).toBe(1500);
     expect(tarifPourLieu("Abobo", "BC")).toBe(1500);
