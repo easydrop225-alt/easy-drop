@@ -137,7 +137,7 @@ export function ClientCard({
                 />
                 {listeOuverte && suggestions.length > 0 && (
                   <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-ink-900/10 bg-surface shadow-lg">
-                    {suggestions.map(({ commune: c, quartier }) => (
+                    {suggestions.map(({ commune: c, quartier, tarif }) => (
                       <button
                         key={c.commune}
                         type="button"
@@ -152,7 +152,7 @@ export function ClientCard({
                           {c.commune}
                           {quartier && <span className="text-ink-900/50"> ({quartier})</span>}
                         </span>
-                        <span className="shrink-0 text-xs text-ink-900/50">{c.tarif.toLocaleString("fr-FR")} F</span>
+                        <span className="shrink-0 text-xs text-ink-900/50">{tarif.toLocaleString("fr-FR")} F</span>
                       </button>
                     ))}
                   </div>
