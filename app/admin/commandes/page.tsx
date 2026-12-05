@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import Form from "next/form";
+import { filtreOrLieu, motifRechercheLieu } from "@/lib/commandes/recherche-lieu";
 import { CommandesGroupeesAdmin, type OrderComplete } from "@/components/commandes/commandes-groupees-admin";
 import type { Media, Livreur } from "@/types/database";
 
@@ -9,13 +11,18 @@ export const metadata: Metadata = { title: "Commandes" };
 
 
 const TAILLE_PAGE = 100;
+// Une recherche par lieu parcourt TOUTES les commandes (pas seulement la page
+// affichée) ; on plafonne le nombre de résultats pour garder la page rapide.
+const MAX_RESULTATS_RECHERCHE = 300;
 
 export default async function AdminCommandesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; lieu?: string }>;
 }) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, lieu: lieuParam } = await searchParams;
+  const lieu = (lieuParam ?? "").trim().slice(0, 60);
+  const motif = lieu ? motifRechercheLieu(lieu) : null;
   const page = Math.max(1, Number(pageParam) || 1);
   const debut = (page - 1) * TAILLE_PAGE;
   const fin = debut + TAILLE_PAGE - 1;
@@ -27,18 +34,26 @@ export default async function AdminCommandesPage({
   // total de commandes sur la plateforme — contrairement à l'ancien plafond
   // fixe à 1000, qui aurait fini par cacher les commandes les plus
   // anciennes une fois ce chiffre dépassé.
+  const selection = "*, profiles(nom, prenom, telephone, nom_boutique), order_items(*, products(*), product_variants(*))";
   const [{ data: orders }, { count: totalCommandes }] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("*, profiles(nom, prenom, telephone, nom_boutique), order_items(*, products(*), product_variants(*))")
-      .order("created_at", { ascending: false })
-      .range(debut, fin),
+    motif
+      ? supabase
+          .from("orders")
+          .select(selection)
+          .or(filtreOrLieu(motif))
+          .order("created_at", { ascending: false })
+          .limit(MAX_RESULTATS_RECHERCHE)
+      : supabase
+          .from("orders")
+          .select(selection)
+          .order("created_at", { ascending: false })
+          .range(debut, fin),
     supabase.from("orders").select("id", { count: "exact", head: true }),
   ]);
 
   const list = (orders ?? []) as OrderComplete[];
   const total = totalCommandes ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / TAILLE_PAGE));
+  const totalPages = motif ? 1 : Math.max(1, Math.ceil(total / TAILLE_PAGE));
 
   const orderIds = list.map((o) => o.id);
   const productIds = Array.from(new Set(list.flatMap((o) => o.order_items.map((i) => i.product_id))));
@@ -79,7 +94,39 @@ export default async function AdminCommandesPage({
         <h1 className="text-2xl font-semibold">Toutes les commandes</h1>
         <p className="text-sm text-ink-900/50">{total} commande{total !== 1 ? "s" : ""} au total</p>
       </div>
-      <CommandesGroupeesAdmin orders={list} imageParProduit={imageParProduit} profitParOrderId={profitParOrderId} livreurs={livreurs} />
+
+      {/* Recherche par lieu de livraison : formulaire GET (next/form = navigation
+          côté client, sans rechargement complet), parcourt toutes les commandes. */}
+      <Form action="/admin/commandes" className="mb-4 flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          name="lieu"
+          defaultValue={lieu}
+          placeholder="🔍 Rechercher par lieu : commune, quartier, ville, gare…"
+          aria-label="Rechercher une commande par lieu de livraison"
+          className="min-w-0 flex-1 rounded-xl border border-ink-900/15 bg-surface px-3 py-2 text-sm"
+        />
+        <button type="submit" className="rounded-xl bg-terracotta-500 px-4 py-2 text-sm font-medium text-white">
+          Rechercher
+        </button>
+        {lieu && (
+          <Link href="/admin/commandes" className="rounded-xl border border-ink-900/10 px-3 py-2 text-sm hover:bg-beige-100">
+            ✕ Effacer
+          </Link>
+        )}
+      </Form>
+      {lieu && !motif && (
+        <p className="mb-4 text-sm text-ink-900/60">Tape au moins 2 lettres pour lancer la recherche.</p>
+      )}
+      {motif && (
+        <p className="mb-4 text-sm text-ink-900/70">
+          {list.length === 0
+            ? <>Aucune commande trouvée pour « {lieu} ».</>
+            : <>{list.length}{list.length === MAX_RESULTATS_RECHERCHE ? "+" : ""} commande{list.length !== 1 ? "s" : ""} trouvée{list.length !== 1 ? "s" : ""} pour « {lieu} » (toutes dates).</>}
+        </p>
+      )}
+
+      <CommandesGroupeesAdmin key={motif ?? "liste"} modeRecherche={!!motif} orders={list} imageParProduit={imageParProduit} profitParOrderId={profitParOrderId} livreurs={livreurs} />
 
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-center gap-3 text-sm">

@@ -96,15 +96,18 @@ export function CommandesGroupeesAdmin({
   imageParProduit,
   profitParOrderId = {},
   livreurs = [],
+  modeRecherche = false,
 }: {
   orders: OrderComplete[];
+  /** Résultats d'une recherche par lieu : onglet « Toutes » et aucun filtre de date par défaut. */
+  modeRecherche?: boolean;
   imageParProduit: Record<string, string | undefined>;
   profitParOrderId?: Record<string, { montant: number; statut: string }>;
   livreurs?: Livreur[];
 }) {
   const [filtre, setFiltre] = useState<FiltreDateValeur>({ annee: new Date().getFullYear(), mois: null, jour: null });
   const [groupeOuvert, setGroupeOuvert] = useState<Record<string, boolean>>({});
-  const [ongletActif, setOngletActif] = useState<Onglet>("actives");
+  const [ongletActif, setOngletActif] = useState<Onglet>(modeRecherche ? "toutes" : "actives");
   const [selection, setSelection] = useState<Set<string>>(new Set());
 
   function basculerSelection(orderId: string) {
@@ -128,7 +131,7 @@ export function CommandesGroupeesAdmin({
   }), [orders]);
 
   const filtrees = useMemo(() => {
-    const parDate = orders.filter((o) => correspondAuFiltre(o.created_at, filtre));
+    const parDate = modeRecherche ? orders : orders.filter((o) => correspondAuFiltre(o.created_at, filtre));
     switch (ongletActif) {
       case "actives": return parDate.filter((o) => o.statut !== "livree" && o.statut !== "annulee");
       case "nouvelles": return orders.filter((o) => estNouvelle(o));
@@ -139,7 +142,7 @@ export function CommandesGroupeesAdmin({
       case "historique": return parDate.filter((o) => o.statut === "livree" || o.statut === "annulee");
       default: return parDate;
     }
-  }, [orders, filtre, ongletActif]);
+  }, [orders, filtre, ongletActif, modeRecherche]);
 
   const groupes = useMemo(() => {
     const map = new Map<string, { nom: string; telephone: string; nomBoutique: string | null; commandes: OrderComplete[] }>();
@@ -202,7 +205,7 @@ export function CommandesGroupeesAdmin({
         </Button>
       </div>
 
-      <FiltreDate dates={dates} valeur={filtre} onChange={setFiltre} />
+      {!modeRecherche && <FiltreDate dates={dates} valeur={filtre} onChange={setFiltre} />}
 
       {selection.size > 0 && (
         <BarreActionGroupee
