@@ -1,4 +1,41 @@
 import { Card } from "@/components/ui/card";
+import { StatutBadge } from "@/components/ui/badge";
+import type { OrderStatut } from "@/types/database";
+
+// Signification de chaque statut de commande, dans l'ordre du parcours habituel.
+const STATUTS: { statut: OrderStatut; texte: string }[] = [
+  {
+    statut: "confirmation",
+    texte:
+      "Ta commande est bien enregistrée. L'équipe Easy Drop doit encore la vérifier avant de la préparer. Tu peux encore modifier le prix de vente si besoin.",
+  },
+  {
+    statut: "traitement",
+    texte:
+      "La commande est validée : l'équipe Easy Drop prépare le colis. Le prix de vente reste modifiable jusqu'au départ en livraison.",
+  },
+  {
+    statut: "livraison",
+    texte:
+      "Le colis est parti avec le livreur et il est en route vers ton client. Tu reçois une notification à ce moment-là. Garde ton téléphone à portée de main au cas où le client t'appelle.",
+  },
+  {
+    statut: "livree",
+    texte:
+      "Le client a reçu son colis : la vente est réussie ! Ton bénéfice apparaît dans « Mes gains » et te sera versé.",
+  },
+  {
+    statut: "relance",
+    texte:
+      "La livraison n'a pas pu se faire (client absent, injoignable ou qui a demandé un report). Une nouvelle date est prévue : appelle ton client pour la confirmer et le motiver à recevoir son colis. Après 2 relances sans livraison réussie, la commande est annulée.",
+  },
+  {
+    statut: "annulee",
+    texte:
+      "La commande ne sera pas livrée. Le motif s'affiche sur la fiche de la commande. Aucun bénéfice n'est versé pour une commande annulée.",
+  },
+];
+
 
 export default function AProposPage() {
   return (
@@ -26,6 +63,25 @@ export default function AProposPage() {
           <li>Livraison</li>
           <li>Paiement de tes bénéfices</li>
         </ol>
+      </Card>
+
+      <Card className="space-y-3">
+        <h2 className="font-medium">Que signifient les statuts de tes commandes ?</h2>
+        <p className="text-sm text-ink-900/70">
+          Chaque commande passe par plusieurs étapes. Le statut affiché dans « Commandes » te dit où elle en est.
+          Parcours habituel : En attente de confirmation → En traitement → En cours de livraison → Livrée.
+        </p>
+        <ul className="space-y-3">
+          {STATUTS.map(({ statut, texte }) => (
+            <li key={statut} className="space-y-1">
+              <StatutBadge statut={statut} />
+              <p className="text-sm text-ink-900/70">{texte}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-ink-900/70">
+          🔔 Tu reçois une notification quand ta commande passe en livraison, est livrée, est à relancer ou est annulée.
+        </p>
       </Card>
 
       <Card className="space-y-2">
