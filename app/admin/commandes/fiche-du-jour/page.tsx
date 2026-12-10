@@ -108,7 +108,11 @@ export default async function FicheDuJourPage({ searchParams }: { searchParams: 
                     ))}
                   </td>
                   <td className="py-2 pr-2">{l.lieu}</td>
-                  <td className="whitespace-nowrap py-2 text-right font-medium">{formatFCFA(l.prix)}</td>
+                  <td className="whitespace-nowrap py-2 text-right">
+                    <span className="font-medium">{formatFCFA(l.prix)}</span>
+                    {/* Prix sans la livraison, en petit gris sous le total. */}
+                    <span className="block text-xs text-ink-900/50">({formatFCFA(l.marchandise)} sans livr.)</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
