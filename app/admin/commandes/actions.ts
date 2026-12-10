@@ -183,7 +183,14 @@ export async function marquerBonImprime(orderId: string) {
   if (e1 || !o) return { error: e1?.message ?? "Commande introuvable." };
   if (!["confirmation", "traitement", "relance"].includes(o.statut)) return { success: true, inchange: true };
 
-  const maj: Record<string, unknown> = { statut: "livraison", motif_annulation: null, date_relance: null };
+  // bon_imprime_le : alimente la « Fiche de suivi du jour » (une commande
+  // relancée puis réimprimée un autre jour apparaît sur la fiche de ce jour-là).
+  const maj: Record<string, unknown> = {
+    statut: "livraison",
+    motif_annulation: null,
+    date_relance: null,
+    bon_imprime_le: new Date().toISOString(),
+  };
   if (o.statut === "relance" && o.date_relance) maj.date_livraison_prevue = o.date_relance;
   const { error } = await supabase.from("orders").update(maj).eq("id", orderId);
   if (error) return { error: error.message };

@@ -146,6 +146,7 @@ export interface Order {
   ville_expedition: string | null;
   recu_expedition_url: string | null;
   livreur_id: string | null;
+  bon_imprime_le: string | null;
   created_at: string;
   updated_at: string;
 }

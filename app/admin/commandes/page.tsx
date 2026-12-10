@@ -92,7 +92,15 @@ export default async function AdminCommandesPage({
     <div>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold">Toutes les commandes</h1>
-        <p className="text-sm text-ink-900/50">{total} commande{total !== 1 ? "s" : ""} au total</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-ink-900/50">{total} commande{total !== 1 ? "s" : ""} au total</p>
+          <Link
+            href="/admin/commandes/fiche-du-jour"
+            className="rounded-xl border border-ink-900/15 px-3 py-1.5 text-sm font-medium hover:bg-beige-100"
+          >
+            📋 Fiche de suivi du jour
+          </Link>
+        </div>
       </div>
 
       {/* Recherche par lieu de livraison : formulaire GET (next/form = navigation
